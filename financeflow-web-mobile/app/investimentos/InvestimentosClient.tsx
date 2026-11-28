@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Investment } from "@/types";
 import { formatCurrency, formatPct } from "@/lib/format";
 import { parseBrNumber } from "@/lib/finance/br-number";
+import { WealthProjectionCard } from "@/components/WealthProjectionCard";
 
 const KNOWN_INSTITUTIONS: Record<string, string[]> = {
   CDB: ["Itaú", "Santander", "Banco do Brasil", "XP", "Nubank", "Inter", "BTG Pactual"],
@@ -155,6 +156,8 @@ export function InvestmentosClient({ envReady }: { envReady: boolean }) {
           <p className="text-xs text-slate-500">{formatPct(total > 0 ? (fii / total) * 100 : 0)}</p>
         </article>
       </section>
+
+      <WealthProjectionCard />
 
       <section className="card">
         <h2 className="mb-3 text-sm font-semibold">{editingId ? "Editar investimento" : "Novo investimento"}</h2>
