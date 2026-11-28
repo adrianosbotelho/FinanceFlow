@@ -1,5 +1,5 @@
-// Evolução patrimonial: o ritmo do ano (aporte líquido médio por mês e rentabilidade média mensal dos
-// meses fechados) e a projeção do patrimônio mês a mês, com renda reinvestida. Funções puras, usadas
+// Evolução patrimonial: o ritmo (aporte líquido médio dos últimos 3 meses fechados e rentabilidade média
+// mensal dos meses fechados do ano) e a projeção do patrimônio mês a mês, com renda reinvestida. Funções puras, usadas
 // pela rota /api/investments/wealth-projection (ritmo) e pela tela de Investimentos (projeção).
 import { BalanceContext, closingBalance, monthReturnPercent, ym } from "./balance-history";
 
@@ -112,9 +112,16 @@ export function projectWealth(input: WealthProjectionInput): WealthProjection {
 
 export type WealthCashEvent = { year: number; month: number; type: string; amount: number | string | null };
 
+/** Quantos meses fechados recentes formam o aporte padrão da projeção. */
+export const WEALTH_CONTRIBUTION_MONTHS = 3;
+
 export type WealthPace = {
-  /** Aporte líquido médio por mês (aportes − resgates) nos meses de referência. */
+  /** Aporte líquido médio por mês (aportes − resgates) nos últimos 3 meses fechados: padrão da projeção. */
   monthlyContribution: number;
+  /** Meses usados no aporte padrão (os últimos fechados). */
+  contributionMonths: number;
+  /** Aporte líquido médio nos meses de referência do ano (informativo). */
+  yearMonthlyContribution: number;
   /** Renda média por mês nos meses de referência (informativo). */
   monthlyIncome: number;
   /** Rentabilidade média mensal (média geométrica) nos meses de referência; null sem dados. */
@@ -136,7 +143,7 @@ function toNumber(value: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Ritmo do ano: meses fechados do ano corrente (ou os 12 últimos fechados, em janeiro). */
+/** Ritmo: aporte dos últimos 3 meses fechados; rentabilidade dos meses fechados do ano (ou dos 12 últimos, em janeiro). */
 export function buildWealthPace(input: {
   contexts: BalanceContext[];
   cashEvents: WealthCashEvent[];
@@ -151,12 +158,22 @@ export function buildWealthPace(input: {
       : Array.from({ length: 12 }, (_, i) => shiftYm(input.year, input.month, i - 12));
   const refKeys = new Set(refs.map((ref) => ym(ref.year, ref.month)));
 
+  // Aporte padrão: os últimos meses fechados (o ritmo recente pesa menos os aportes extraordinários
+  // de meses antigos do ano).
+  const recentKeys = new Set(
+    Array.from({ length: WEALTH_CONTRIBUTION_MONTHS }, (_, i) => {
+      const ref = shiftYm(input.year, input.month, i - WEALTH_CONTRIBUTION_MONTHS);
+      return ym(ref.year, ref.month);
+    }),
+  );
   let netContributions = 0;
+  let recentNetContributions = 0;
   for (const event of input.cashEvents) {
-    if (!refKeys.has(ym(Number(event.year), Number(event.month)))) continue;
+    const key = ym(Number(event.year), Number(event.month));
     const type = String(event.type ?? "").toUpperCase();
-    if (type === "APORTE") netContributions += toNumber(event.amount);
-    else if (type === "RESGATE") netContributions -= toNumber(event.amount);
+    const signed = type === "APORTE" ? toNumber(event.amount) : type === "RESGATE" ? -toNumber(event.amount) : 0;
+    if (refKeys.has(key)) netContributions += signed;
+    if (recentKeys.has(key)) recentNetContributions += signed;
   }
   let income = 0;
   for (const ctx of input.contexts) {
@@ -164,7 +181,9 @@ export function buildWealthPace(input: {
   }
   const count = refs.length;
   return {
-    monthlyContribution: count > 0 ? netContributions / count : 0,
+    monthlyContribution: recentNetContributions / WEALTH_CONTRIBUTION_MONTHS,
+    contributionMonths: WEALTH_CONTRIBUTION_MONTHS,
+    yearMonthlyContribution: count > 0 ? netContributions / count : 0,
     monthlyIncome: count > 0 ? income / count : 0,
     monthlyRatePercent: averageMonthlyRatePercent(
       refs.map((ref) => monthReturnPercent(input.contexts, ym(ref.year, ref.month))),

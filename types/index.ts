@@ -1058,7 +1058,11 @@ export interface WealthProjectionPayload {
   currentBalance: number;
   history: Array<{ year: number; month: number; balance: number; inProgress: boolean }>;
   pace: {
+    /** Média dos últimos 3 meses fechados (padrão da projeção). */
     monthlyContribution: number;
+    contributionMonths: number;
+    /** Média dos meses fechados do ano (referência). */
+    yearMonthlyContribution: number;
     monthlyIncome: number;
     monthlyRatePercent: number | null;
     basis: "year" | "last12";

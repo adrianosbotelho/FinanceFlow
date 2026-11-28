@@ -138,10 +138,17 @@ export function WealthProjectionCard() {
   }
 
   const endYear = data.year + horizon;
-  const basisText =
+  const rateBasisText =
     data.pace.basis === "year"
       ? `média dos ${data.pace.referenceMonths} meses fechados de ${data.year}`
       : "média dos últimos 12 meses fechados";
+  // Janela do aporte padrão: os últimos meses fechados (ex.: "ago–out").
+  const contributionWindow = (() => {
+    const first = new Date(data.year, data.month - 1 - data.pace.contributionMonths, 1);
+    const last = new Date(data.year, data.month - 2, 1);
+    const name = (date: Date) => monthLabel(date.getMonth() + 1).replace(".", "").toLowerCase();
+    return `${name(first)}–${name(last)}`;
+  })();
 
   return (
     <section className="space-y-4 rounded-xl border border-slate-800 bg-surface/80 p-4">
@@ -149,8 +156,8 @@ export function WealthProjectionCard() {
         <div>
           <h3 className="text-sm font-semibold text-slate-100">Evolução patrimonial</h3>
           <p className="text-[11px] text-slate-400">
-            Patrimônio dos últimos 12 meses e projeção no ritmo do ano: aporte líquido por mês e rentabilidade
-            mensal com a renda reinvestida.
+            Patrimônio dos últimos 12 meses e projeção no ritmo atual: aporte líquido médio dos últimos 3 meses
+            fechados e rentabilidade média do ano, com a renda reinvestida.
           </p>
         </div>
         <div className="flex gap-1" role="group" aria-label="Horizonte da projeção">
@@ -184,7 +191,8 @@ export function WealthProjectionCard() {
             />
           </div>
           <span className="mt-1 block text-[11px] text-slate-500">
-            Ritmo: {formatCurrencyBRL(paceContribution)} ({basisText})
+            Padrão: {formatCurrencyBRL(paceContribution)} (média de {contributionWindow}) · média do ano:{" "}
+            {formatCurrencyBRL(data.pace.yearMonthlyContribution)}
           </span>
         </label>
         <label className="block text-xs text-slate-400">
@@ -201,7 +209,7 @@ export function WealthProjectionCard() {
           <span className="mt-1 block text-[11px] text-slate-500">
             {rate !== null ? `≈ ${formatPercentageDigits(annualizeMonthlyRate(rate), 2)} a.a. · ` : ""}
             {data.pace.monthlyRatePercent !== null
-              ? `ritmo: ${formatPercentageDigits(paceRate, 3)}`
+              ? `padrão: ${formatPercentageDigits(paceRate, 3)} (${rateBasisText})`
               : "sem histórico: CDI de referência"}
           </span>
         </label>
@@ -215,7 +223,7 @@ export function WealthProjectionCard() {
               }}
               className="rounded-md border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
             >
-              Voltar ao ritmo do ano
+              Voltar ao padrão
             </button>
           ) : null}
           {!inputsValid ? <span className="text-xs text-rose-300">Informe aporte e rentabilidade válidos.</span> : null}
