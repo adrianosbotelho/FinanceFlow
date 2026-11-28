@@ -5,6 +5,7 @@ import { Investment } from "../../types";
 import { formatCurrencyBRL, formatPercentage, monthLabel } from "../../lib/formatters";
 import { publishDataSyncUpdate } from "../../lib/client-data-sync";
 import { InvestmentForm } from "../forms/InvestmentForm";
+import { WealthProjectionCard } from "./WealthProjectionCard";
 import {
   ResponsiveContainer,
   LineChart,
@@ -285,6 +286,8 @@ export function InvestmentsPageClient() {
           <p className="mt-auto text-[11px] text-slate-500">tipo + instituição distintos</p>
         </div>
       </div>
+
+      <WealthProjectionCard />
 
       {forecast && (
         <section className="space-y-4 rounded-xl border border-slate-800 bg-surface/80 p-4">

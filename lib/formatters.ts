@@ -6,6 +6,17 @@ export function formatCurrencyBRL(value: number): string {
   }).format(value || 0);
 }
 
+/** Valor compacto para eixos de gráfico: "R$ 350 mil", "R$ 1,2 mi". */
+export function formatCurrencyCompactBRL(value: number): string {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    notation: "compact",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(value || 0);
+}
+
 export function formatPercentage(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return "–";
