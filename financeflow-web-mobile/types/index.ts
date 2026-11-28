@@ -378,3 +378,20 @@ export interface GoalsOverviewPayload {
   cdiAnnualReference: number;
   warnings: string[];
 }
+
+/** Evolução patrimonial (Investimentos): histórico recente e ritmo do ano (mesmo formato do desktop). */
+export interface WealthProjectionPayload {
+  year: number;
+  month: number;
+  currentBalance: number;
+  history: Array<{ year: number; month: number; balance: number; inProgress: boolean }>;
+  pace: {
+    monthlyContribution: number;
+    monthlyIncome: number;
+    monthlyRatePercent: number | null;
+    basis: "year" | "last12";
+    referenceMonths: number;
+  };
+  /** Taxa mensal usada quando não há rentabilidade realizada: CDI de referência a 100%. */
+  fallbackMonthlyRatePercent: number;
+}
