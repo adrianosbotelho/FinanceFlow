@@ -2,7 +2,7 @@
 
 // Mesmo card "Evolução patrimonial" da tela de Investimentos do desktop, em layout para telas pequenas:
 // patrimônio dos últimos 12 meses e projeção no ritmo do ano (aporte líquido e rentabilidade médios dos
-// meses fechados), com renda reinvestida. Aporte, rentabilidade e horizonte são cenário (não gravados).
+// meses fechados: aporte dos 3 últimos, rentabilidade do ano), com renda reinvestida. Aporte, rentabilidade e horizonte são cenário (não gravados).
 import { useEffect, useMemo, useState } from "react";
 import {
   Area,
@@ -143,17 +143,24 @@ export function WealthProjectionCard() {
   if (!data) return <section className="card text-sm text-slate-400">Carregando evolução patrimonial…</section>;
 
   const endYear = data.year + horizon;
-  const basisText =
+  const rateBasisText =
     data.pace.basis === "year"
       ? `média dos ${data.pace.referenceMonths} meses fechados de ${data.year}`
       : "média dos últimos 12 meses fechados";
+  // Janela do aporte padrão: os últimos meses fechados (ex.: "ago–out").
+  const contributionWindow = (() => {
+    const first = new Date(data.year, data.month - 1 - data.pace.contributionMonths, 1);
+    const last = new Date(data.year, data.month - 2, 1);
+    const name = (date: Date) => monthLabel(date.getMonth() + 1).replace(".", "").toLowerCase();
+    return `${name(first)}–${name(last)}`;
+  })();
 
   return (
     <section className="card space-y-4">
       <div>
         <h2 className="text-sm font-semibold text-slate-100">Evolução patrimonial</h2>
         <p className="text-[11px] text-slate-400">
-          Últimos 12 meses e projeção no ritmo do ano, com a renda reinvestida.
+          Últimos 12 meses e projeção no ritmo atual (aporte dos últimos 3 meses, rentabilidade do ano), com a renda reinvestida.
         </p>
       </div>
 
@@ -201,8 +208,9 @@ export function WealthProjectionCard() {
         </label>
       </div>
       <p className="text-[11px] text-slate-500">
-        Ritmo: {formatCurrency(paceContribution)}/mês e{" "}
-        {data.pace.monthlyRatePercent !== null ? pct(paceRate, 3) : "CDI de referência"} ({basisText})
+        Padrão: {formatCurrency(paceContribution)}/mês (média de {contributionWindow}; média do ano{" "}
+        {formatCurrency(data.pace.yearMonthlyContribution)}) e{" "}
+        {data.pace.monthlyRatePercent !== null ? pct(paceRate, 3) : "CDI de referência"} ({rateBasisText})
         {rate !== null ? ` · taxa ≈ ${pct(annualizeMonthlyRate(rate), 2)} a.a.` : ""}
       </p>
       {changed || !inputsValid ? (
@@ -216,7 +224,7 @@ export function WealthProjectionCard() {
               }}
               className="rounded-md border border-slate-700 px-3 py-1.5 text-xs text-slate-300"
             >
-              Voltar ao ritmo do ano
+              Voltar ao padrão
             </button>
           ) : null}
           {!inputsValid ? <span className="text-xs text-rose-300">Informe aporte e rentabilidade válidos.</span> : null}

@@ -98,7 +98,15 @@ describe("wealth-projection: ritmo e histórico", () => {
 
   it("ritmo usa só os meses fechados do ano", () => {
     const pace = buildWealthPace({ contexts, cashEvents, year: 2030, month: 3 });
-    expect(pace).toMatchObject({ basis: "year", referenceMonths: 2, monthlyContribution: 400, monthlyIncome: 15 });
+    expect(pace).toMatchObject({
+      basis: "year",
+      referenceMonths: 2,
+      yearMonthlyContribution: 400,
+      monthlyIncome: 15,
+      contributionMonths: 3,
+    });
+    // Últimos 3 meses fechados (dez/2029, jan e fev/2030): (−200 + 1.000) ÷ 3.
+    expect(pace.monthlyContribution).toBeCloseTo(800 / 3, 8);
     // Jan é o mês de estreia (fora); fev: 20 ÷ (saldo fim de jan + ½ aporte).
     const janClose = 2250 - 1000 - 20 - 20; // saldo atual − fluxos e rendas posteriores a jan
     expect(pace.monthlyRatePercent).toBeCloseTo((20 / (janClose + 500)) * 100, 8);
@@ -107,7 +115,22 @@ describe("wealth-projection: ritmo e histórico", () => {
   it("em janeiro, usa os 12 meses fechados anteriores", () => {
     const pace = buildWealthPace({ contexts, cashEvents, year: 2031, month: 1 });
     expect(pace).toMatchObject({ basis: "last12", referenceMonths: 12 });
-    expect(pace.monthlyContribution).toBeCloseTo((1000 - 200 + 999) / 12, 8);
+    expect(pace.yearMonthlyContribution).toBeCloseTo((1000 - 200 + 999) / 12, 8);
+    // Últimos 3 meses fechados: out, nov e dez/2030 (sem eventos).
+    expect(pace.monthlyContribution).toBe(0);
+  });
+
+  it("aporte padrão = média dos 3 últimos meses fechados, mesmo com aportes extras antes", () => {
+    const events = [
+      { year: 2030, month: 6, type: "APORTE", amount: 10000 }, // extra, fora da janela
+      { year: 2030, month: 8, type: "APORTE", amount: 6500 },
+      { year: 2030, month: 9, type: "APORTE", amount: 2600 },
+      { year: 2030, month: 10, type: "APORTE", amount: 2000 },
+      { year: 2030, month: 11, type: "APORTE", amount: 2000 }, // mês corrente, fora
+    ];
+    const pace = buildWealthPace({ contexts, cashEvents: events, year: 2030, month: 11 });
+    expect(pace.monthlyContribution).toBeCloseTo((6500 + 2600 + 2000) / 3, 8);
+    expect(pace.yearMonthlyContribution).toBeCloseTo((10000 + 6500 + 2600 + 2000) / 10, 8);
   });
 
   it("histórico: meses passados reconstruídos e o mês corrente com o saldo atual", () => {
