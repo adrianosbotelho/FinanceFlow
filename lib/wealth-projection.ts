@@ -107,6 +107,49 @@ export function projectWealth(input: WealthProjectionInput): WealthProjection {
   };
 }
 
+/** Degraus possíveis entre as faixas de patrimônio marcadas no gráfico. */
+export const WEALTH_MILESTONE_STEPS = [100_000, 250_000, 500_000, 1_000_000] as const;
+
+export type WealthMilestone = {
+  /** Faixa alcançada (ex.: 400.000). */
+  threshold: number;
+  /** Primeiro mês projetado com patrimônio ≥ a faixa. */
+  year: number;
+  month: number;
+  /** Meses a partir do ponto de partida (1 = o mês seguinte). */
+  monthsAhead: number;
+};
+
+/** Menor degrau que deixa no máximo `maxMarks` faixas entre o saldo inicial e o final. */
+export function pickMilestoneStep(startBalance: number, finalBalance: number, maxMarks = 12): number {
+  for (const step of WEALTH_MILESTONE_STEPS) {
+    const marks = Math.floor(finalBalance / step) - Math.floor(startBalance / step);
+    if (marks <= maxMarks) return step;
+  }
+  return WEALTH_MILESTONE_STEPS[WEALTH_MILESTONE_STEPS.length - 1];
+}
+
+/**
+ * Mudanças de faixa na projeção: para cada múltiplo de `step` acima do saldo inicial, o primeiro mês
+ * em que o patrimônio projetado o alcança (ex.: de 337 mil, as faixas de 400, 500, 600 mil…).
+ */
+export function findWealthMilestones(
+  startBalance: number,
+  months: Array<Pick<WealthProjectionMonth, "year" | "month" | "balance">>,
+  step: number,
+): WealthMilestone[] {
+  if (!(step > 0)) return [];
+  const result: WealthMilestone[] = [];
+  let next = (Math.floor(startBalance / step) + 1) * step;
+  months.forEach((point, index) => {
+    while (point.balance >= next) {
+      result.push({ threshold: next, year: point.year, month: point.month, monthsAhead: index + 1 });
+      next += step;
+    }
+  });
+  return result;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Ritmo e histórico a partir dos saldos reconstruídos (lib/balance-history.ts).
 
