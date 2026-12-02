@@ -5,7 +5,9 @@ import {
   averageMonthlyRatePercent,
   buildWealthHistory,
   buildWealthPace,
+  findWealthMilestones,
   monthlyRateFromAnnual,
+  pickMilestoneStep,
   projectWealth,
 } from "../lib/wealth-projection";
 
@@ -70,6 +72,33 @@ describe("wealth-projection", () => {
     });
     expect(result.months).toHaveLength(12);
     expect(result.finalBalance).toBe(800);
+  });
+});
+
+describe("wealth-projection: mudanças de faixa", () => {
+  it("marca o primeiro mês em que cada faixa é alcançada", () => {
+    const months = [
+      { year: 2030, month: 12, balance: 380 },
+      { year: 2031, month: 1, balance: 410 },
+      { year: 2031, month: 2, balance: 450 },
+      { year: 2031, month: 3, balance: 620 }, // salta duas faixas no mesmo mês
+    ];
+    expect(findWealthMilestones(337, months, 100)).toEqual([
+      { threshold: 400, year: 2031, month: 1, monthsAhead: 2 },
+      { threshold: 500, year: 2031, month: 3, monthsAhead: 4 },
+      { threshold: 600, year: 2031, month: 3, monthsAhead: 4 },
+    ]);
+  });
+
+  it("saldo exatamente na faixa não conta como mudança; sem degrau válido, nada", () => {
+    expect(findWealthMilestones(400, [{ year: 2031, month: 1, balance: 450 }], 100)).toEqual([]);
+    expect(findWealthMilestones(100, [{ year: 2031, month: 1, balance: 900 }], 0)).toEqual([]);
+  });
+
+  it("degrau cresce quando há faixas demais", () => {
+    expect(pickMilestoneStep(337_000, 832_000)).toBe(100_000);
+    expect(pickMilestoneStep(337_000, 2_000_000)).toBe(250_000);
+    expect(pickMilestoneStep(337_000, 5_000_000)).toBe(500_000);
   });
 });
 
