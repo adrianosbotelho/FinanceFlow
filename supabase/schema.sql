@@ -200,7 +200,19 @@ create table if not exists trusted_devices (
   revoked_at timestamptz
 );
 
--- Segurança (migrations 20260318113000, 20260404113000, 20260425110500, 20261120120000 e 20261120150000):
+-- Chaves de acesso do login do mobile com Face ID; só a parte pública (migration 20261223120000).
+create table if not exists passkeys (
+  id text primary key,
+  public_key text not null,
+  counter bigint not null default 0,
+  transports text[] not null default '{}',
+  label text not null,
+  created_at timestamptz not null default now(),
+  last_used_at timestamptz,
+  revoked_at timestamptz
+);
+
+-- Segurança (migrations 20260318113000, 20260404113000, 20260425110500, 20261120120000, 20261120150000 e 20261223120000):
 -- RLS em todas as tabelas e sem acesso direto pelas roles da Data API.
 -- O app acessa o banco só pelo servidor, com SUPABASE_SERVICE_ROLE_KEY.
 do $$
@@ -213,7 +225,7 @@ begin
       'monthly_positions', 'monthly_macro', 'investment_goals',
       'investment_goals_monthly', 'investment_goals_annual',
       'investment_cash_events', 'insight_daily_runs', 'insight_professional_runs',
-      'app_settings', 'trusted_devices'
+      'app_settings', 'trusted_devices', 'passkeys'
     ])
   loop
     execute format('alter table public.%I enable row level security', tbl);
