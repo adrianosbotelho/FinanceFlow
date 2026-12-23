@@ -10,7 +10,11 @@
     {
       "from": "standalone",
       "to": "standalone"
+    },
+    {
+      "from": "unlock/build/FinanceFlowUnlock",
+      "to": "FinanceFlowUnlock"
     }
   ],
-  "files": ["main.js", "assets/FinanceFlowDock.png"]
+  "files": ["main.js", "unlock.js", "assets/FinanceFlowDock.png"]
 }

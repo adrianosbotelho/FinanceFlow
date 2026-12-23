@@ -12,6 +12,7 @@ const fs = require("fs");
 const net = require("net");
 const http = require("http");
 const os = require("os");
+const { requestUnlock, cancelUnlock } = require("./unlock");
 
 let serverStarted = false;
 let currentServerPort = null;
@@ -927,8 +928,44 @@ async function startServerAndWindow() {
     });
 }
 
-app.whenReady().then(() => {
+function getUnlockHelperPath() {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, "FinanceFlowUnlock")
+    : path.join(__dirname, "unlock", "build", "FinanceFlowUnlock");
+}
+
+// Confirmação do dono do Mac (Touch ID, Apple Watch ou senha) antes de qualquer janela, menu ou servidor.
+async function unlockApp() {
+  // No modo dev, a janela só mostra o servidor de desenvolvimento, que já está aberto fora do app.
+  if (process.platform !== "darwin" || (process.env.ELECTRON_DEV && !app.isPackaged)) return true;
+  const result = await requestUnlock(getUnlockHelperPath());
+  if (isQuitting) return false;
+  logRuntime(`Desbloqueio: ${result.status}`);
+  if (result.status === "ok") return true;
+  if (result.status !== "cancelled") {
+    dialog.showErrorBox(`${APP_NAME} bloqueado`, result.message);
+  }
+  return false;
+}
+
+let isQuitting = false;
+app.on("before-quit", () => {
+  isQuitting = true;
+  cancelUnlock();
+});
+
+app.whenReady().then(async () => {
   applyDockIdentity();
+  // Até o desbloqueio, o menu só permite sair (o completo abre o arquivo de chaves e os backups).
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([
+      { label: APP_NAME, submenu: [{ role: "quit", label: "Sair do FinanceFlow" }] },
+    ])
+  );
+  if (!(await unlockApp())) {
+    app.quit();
+    return undefined;
+  }
   createApplicationMenu();
   return startServerAndWindow();
 });

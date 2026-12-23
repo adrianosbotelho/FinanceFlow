@@ -11,4 +11,5 @@ node_modules/
 .DS_Store
 macos-app/dist/
 macos-app/standalone/
+macos-app/unlock/build/
 .vercel
