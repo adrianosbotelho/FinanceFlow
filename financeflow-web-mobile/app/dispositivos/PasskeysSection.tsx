@@ -2,8 +2,14 @@
 
 // Login com Face ID: ativa uma chave de acesso neste aparelho e lista/remove as ativas.
 import { useCallback, useEffect, useState } from "react";
-import { PublicKeyCredentialCreationOptionsJSON, startRegistration } from "@simplewebauthn/browser";
-import { passkeyAvailable, passkeyErrorMessage, passkeyName, postJson } from "@/lib/passkey-client";
+import {
+  activatePasskey,
+  devicePasskeyId,
+  forgetDevicePasskey,
+  passkeyAvailable,
+  passkeyErrorMessage,
+  passkeyName,
+} from "@/lib/passkey-client";
 
 type Passkey = { id: string; label: string; created_at: string; last_used_at: string | null };
 
@@ -41,8 +47,7 @@ export function PasskeysSection() {
     setError(null);
     setNotice(null);
     try {
-      const optionsJSON = await postJson<PublicKeyCredentialCreationOptionsJSON>("/api/passkeys/options");
-      await postJson("/api/passkeys", await startRegistration({ optionsJSON }));
+      await activatePasskey();
       setNotice(`Pronto! No próximo login, toque em "Entrar com ${name}".`);
       await load();
     } catch (err) {
@@ -61,6 +66,7 @@ export function PasskeysSection() {
       const res = await fetch(`/api/passkeys?id=${encodeURIComponent(passkey.id)}`, { method: "DELETE" });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body?.error ?? "Falha ao remover.");
+      if (devicePasskeyId() === passkey.id || passkeys?.length === 1) forgetDevicePasskey();
       setNotice("Chave removida. Se quiser, apague-a também no app Senhas do aparelho.");
       await load();
     } catch (err) {
