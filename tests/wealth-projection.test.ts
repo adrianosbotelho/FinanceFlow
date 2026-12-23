@@ -83,7 +83,7 @@ describe("wealth-projection: mudanças de faixa", () => {
       { year: 2031, month: 2, balance: 450 },
       { year: 2031, month: 3, balance: 620 }, // salta duas faixas no mesmo mês
     ];
-    expect(findWealthMilestones(337, months, 100)).toEqual([
+    expect(findWealthMilestones(350, months, 100)).toEqual([
       { threshold: 400, year: 2031, month: 1, monthsAhead: 2 },
       { threshold: 500, year: 2031, month: 3, monthsAhead: 4 },
       { threshold: 600, year: 2031, month: 3, monthsAhead: 4 },
@@ -96,9 +96,9 @@ describe("wealth-projection: mudanças de faixa", () => {
   });
 
   it("degrau cresce quando há faixas demais", () => {
-    expect(pickMilestoneStep(337_000, 832_000)).toBe(100_000);
-    expect(pickMilestoneStep(337_000, 2_000_000)).toBe(250_000);
-    expect(pickMilestoneStep(337_000, 5_000_000)).toBe(500_000);
+    expect(pickMilestoneStep(120_000, 900_000)).toBe(100_000);
+    expect(pickMilestoneStep(120_000, 2_000_000)).toBe(250_000);
+    expect(pickMilestoneStep(120_000, 5_000_000)).toBe(500_000);
   });
 });
 
