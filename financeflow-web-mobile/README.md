@@ -87,3 +87,11 @@ npm run qa:preflight
 - `docs/PHASE_PROGRESS.md`
 - `docs/DEPLOY_VERCEL_HOBBY.md`
 - `docs/QA_IPHONE_PWA.md`
+
+## Login com Face ID (chave de acesso)
+
+Em Health → Face ID e aparelhos confiáveis, com a sessão aberta, "Ativar" cria uma chave de acesso (WebAuthn) no aparelho. Depois, a tela de login oferece "Entrar com Face ID", sem senha nem código. O login com e-mail, senha e código continua como reserva.
+
+- O banco (tabela `passkeys`) guarda só a parte pública da chave.
+- A chave é ligada ao domínio: se o endereço do app mudar, é preciso ativar de novo. Chaves criadas em produção não funcionam em previews.
+- Trocar a senha não remove as chaves; remova-as na mesma tela.

@@ -143,8 +143,8 @@ export default function HealthPage() {
 
       <Link href="/dispositivos" className="card block hover:bg-slate-800/80">
         <p className="card-title">Segurança</p>
-        <p className="text-sm font-semibold text-slate-100">Aparelhos confiáveis →</p>
-        <p className="text-xs text-slate-400">Verificação em duas etapas e aparelhos que podem entrar sem o código.</p>
+        <p className="text-sm font-semibold text-slate-100">Face ID e aparelhos confiáveis →</p>
+        <p className="text-xs text-slate-400">Login com Face ID, verificação em duas etapas e aparelhos que podem entrar sem o código.</p>
       </Link>
 
       <section className="grid gap-4 md:grid-cols-2">
