@@ -18,6 +18,8 @@
     "totp:setup": "node scripts/totp-setup.mjs"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^13.3.0",
+    "@simplewebauthn/server": "^13.3.3",
     "@supabase/supabase-js": "^2.99.3",
     "next": "14.2.35",
     "react": "^18",

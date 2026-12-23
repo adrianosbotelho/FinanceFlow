@@ -3,6 +3,7 @@
 // Aparelhos confiáveis: os que já passaram pelo código de verificação. Revogar faz o próximo login
 // naquele aparelho pedir o código de novo.
 import { useCallback, useEffect, useState } from "react";
+import { PasskeysSection } from "./PasskeysSection";
 
 type Device = {
   id: string;
@@ -59,7 +60,9 @@ export function DevicesClient() {
 
   return (
     <div className="space-y-4">
-      <header>
+      <PasskeysSection />
+
+      <header className="pt-2">
         <h1 className="text-xl font-bold">Aparelhos confiáveis</h1>
         <p className="text-sm text-slate-400">
           Aparelhos que já confirmaram o código de verificação. Em qualquer outro aparelho, o login pede a senha e o
