@@ -377,11 +377,11 @@ export function InvestmentsPageClient() {
 
           <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-3">
             <p className="mb-1 text-xs text-slate-400">
-              Consolidado CDBs (Itaú + Santander): previsto vs realizado por mês
+              Consolidado de todos os CDBs: previsto vs realizado por mês
             </p>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={forecast.series} margin={{ left: 18, right: 4, top: 8, bottom: 8 }}>
+                <LineChart data={forecast.series} margin={{ left: 18, right: 20, top: 8, bottom: 8 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
                   <ReferenceLine
                     x={forecast.currentMonth}
@@ -412,6 +412,7 @@ export function InvestmentsPageClient() {
                   />
                   <Legend />
                   <Line
+                    isAnimationActive={false}
                     type="monotone"
                     dataKey="forecast"
                     name="Previsto consolidado"
@@ -420,6 +421,7 @@ export function InvestmentsPageClient() {
                     dot={{ r: 2 }}
                   />
                   <Line
+                    isAnimationActive={false}
                     type="monotone"
                     dataKey="realized"
                     name="Realizado consolidado"
@@ -461,7 +463,7 @@ export function InvestmentsPageClient() {
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
                       data={item.series}
-                      margin={{ left: 20, right: 4, top: 8, bottom: 8 }}
+                      margin={{ left: 20, right: 20, top: 8, bottom: 8 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
                       <ReferenceLine
@@ -493,6 +495,7 @@ export function InvestmentsPageClient() {
                       />
                       <Legend />
                       <Line
+                        isAnimationActive={false}
                         type="monotone"
                         dataKey="forecast"
                         name="Previsto"
@@ -501,6 +504,7 @@ export function InvestmentsPageClient() {
                         dot={{ r: 1.5 }}
                       />
                       <Line
+                        isAnimationActive={false}
                         type="monotone"
                         dataKey="realized"
                         name="Realizado"
@@ -515,43 +519,47 @@ export function InvestmentsPageClient() {
             ))}
           </div>
 
-          <div className="h-64 rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+          <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-2">
             <p className="mb-1 px-2 text-xs text-slate-400">
-              Intramês consolidado (Itaú + Santander): curva prevista acumulada e posição realizada atual
+              Intramês consolidado de todos os CDBs: curva prevista acumulada e posição realizada atual
             </p>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={forecast.daySeries} margin={{ left: 8, right: 8, top: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
-                <XAxis dataKey="day" stroke="#94a3b8" />
-                <YAxis
-                  stroke="#94a3b8"
-                  tickFormatter={formatCurrencyBRL}
-                  width={80}
-                />
-                <Tooltip
-                  formatter={(v: number) => formatCurrencyBRL(v)}
-                  contentStyle={{ backgroundColor: "#020617", borderColor: "#1f2937" }}
-                />
-                <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="forecastAccumulated"
-                  name="Previsto acumulado (mês atual)"
-                  stroke="#06b6d4"
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="realizedAccumulated"
-                  name="Realizado acumulado (mês atual)"
-                  stroke="#22c55e"
-                  strokeWidth={2}
-                  dot={false}
-                  connectNulls
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <div className="h-60">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={forecast.daySeries} margin={{ left: 24, right: 20, top: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
+                  <XAxis dataKey="day" stroke="#94a3b8" />
+                  <YAxis
+                    stroke="#94a3b8"
+                    tickFormatter={formatCurrencyBRL}
+                    width={80}
+                  />
+                  <Tooltip
+                    formatter={(v: number) => formatCurrencyBRL(v)}
+                    contentStyle={{ backgroundColor: "#020617", borderColor: "#1f2937" }}
+                  />
+                  <Legend />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="forecastAccumulated"
+                    name="Previsto acumulado (mês atual)"
+                    stroke="#06b6d4"
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                  <Line
+                    isAnimationActive={false}
+                    type="monotone"
+                    dataKey="realizedAccumulated"
+                    name="Realizado acumulado (mês atual)"
+                    stroke="#22c55e"
+                    strokeWidth={2}
+                    dot={false}
+                    connectNulls
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </section>
       )}
