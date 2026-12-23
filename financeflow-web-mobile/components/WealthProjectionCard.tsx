@@ -9,6 +9,8 @@ import {
   CartesianGrid,
   ComposedChart,
   Line,
+  ReferenceDot,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -17,10 +19,14 @@ import {
 import { WealthProjectionPayload } from "@/types";
 import { formatCurrency, monthLabel } from "@/lib/format";
 import { parseBrNumber } from "@/lib/finance/br-number";
-import { annualizeMonthlyRate, projectWealth } from "@/lib/finance/wealth-projection";
+import {
+  annualizeMonthlyRate,
+  findWealthMilestones,
+  pickMilestoneStep,
+  projectWealth,
+} from "@/lib/finance/wealth-projection";
 
 const HORIZONS = [3, 5, 10] as const;
-const MILESTONES = [250_000, 500_000, 750_000, 1_000_000, 1_500_000, 2_000_000, 3_000_000, 5_000_000];
 
 type ChartRow = {
   label: string;
@@ -38,6 +44,25 @@ const compactCurrency = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 1,
 });
+
+// Faixas com até 2 casas ("R$ 1,25 mi"); no gráfico, sem o "R$" para caber na tela.
+const thresholdCurrency = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  notation: "compact",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+const thresholdNumber = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 2 });
+
+/** "em 3 meses", "em 1 ano", "em 2 anos e 5 meses". */
+function timeAhead(months: number): string {
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  const y = years > 0 ? `${years} ${years === 1 ? "ano" : "anos"}` : "";
+  const m = rest > 0 ? `${rest} ${rest === 1 ? "mês" : "meses"}` : "";
+  return `em ${[y, m].filter(Boolean).join(" e ")}`;
+}
 
 function shortMonth(year: number, month: number): string {
   return `${monthLabel(month).replace(".", "").slice(0, 3)}/${String(year).slice(2)}`;
@@ -128,16 +153,16 @@ export function WealthProjectionCard() {
     return rows;
   }, [data, projection]);
 
+  // Mudanças de faixa (degraus de R$ 100 mil; maiores quando o horizonte cruza faixas demais).
+  const milestoneStep = data && projection ? pickMilestoneStep(data.currentBalance, projection.finalBalance) : 0;
   const milestones = useMemo(() => {
     if (!data || !projection) return [];
-    return MILESTONES.filter((value) => value > data.currentBalance)
-      .map((value) => {
-        const hit = projection.months.find((point) => point.balance >= value);
-        return hit ? { value, label: `${monthLabel(hit.month).replace(".", "").toLowerCase()}/${hit.year}` } : null;
-      })
-      .filter((item): item is { value: number; label: string } => item !== null)
-      .slice(0, 3);
-  }, [data, projection]);
+    return findWealthMilestones(data.currentBalance, projection.months, milestoneStep).map((item) => ({
+      ...item,
+      label: shortMonth(item.year, item.month),
+      monthName: `${monthLabel(item.month).replace(".", "").toLowerCase()}/${item.year}`,
+    }));
+  }, [data, projection, milestoneStep]);
 
   if (error) return <p className="text-sm text-rose-300">{error}</p>;
   if (!data) return <section className="card text-sm text-slate-400">Carregando evolução patrimonial…</section>;
@@ -260,7 +285,7 @@ export function WealthProjectionCard() {
 
           <div className="h-64 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={chartRows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+              <ComposedChart data={chartRows} margin={{ top: 18, right: 20, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#1e293b" vertical={false} />
                 <XAxis dataKey="label" tick={{ fill: "#94a3b8", fontSize: 9 }} minTickGap={28} />
                 <YAxis
@@ -277,6 +302,33 @@ export function WealthProjectionCard() {
                 <Area type="monotone" dataKey="aportes" stackId="p" stroke="#818cf8" fill="#818cf8" fillOpacity={0.45} isAnimationActive={false} />
                 <Area type="monotone" dataKey="rendimentos" stackId="p" stroke="#34d399" fill="#34d399" fillOpacity={0.45} isAnimationActive={false} />
                 <Line type="monotone" dataKey="total" stroke="#22d3ee" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
+                {milestones.map((item) => (
+                  <ReferenceLine
+                    key={`l-${item.threshold}`}
+                    x={item.label}
+                    stroke="#f59e0b"
+                    strokeOpacity={0.35}
+                    strokeDasharray="2 4"
+                  />
+                ))}
+                {milestones.map((item) => (
+                  <ReferenceDot
+                    key={`d-${item.threshold}`}
+                    x={item.label}
+                    y={item.threshold}
+                    r={3.5}
+                    fill="#f59e0b"
+                    stroke="#0f172a"
+                    strokeWidth={1.5}
+                    label={{
+                      value: thresholdNumber.format(item.threshold),
+                      position: "top",
+                      fill: "#fbbf24",
+                      fontSize: 9,
+                      fontWeight: 600,
+                    }}
+                  />
+                ))}
                 <Line type="monotone" dataKey="realizado" stroke="#f8fafc" strokeWidth={2} dot={false} isAnimationActive={false} />
               </ComposedChart>
             </ResponsiveContainer>
@@ -289,15 +341,25 @@ export function WealthProjectionCard() {
           </p>
 
           {milestones.length > 0 ? (
-            <p className="text-xs text-slate-400">
-              Marcos neste ritmo:{" "}
-              {milestones.map((item, index) => (
-                <span key={item.value}>
-                  {index > 0 ? " · " : ""}
-                  <span className="font-semibold text-slate-200">{compactCurrency.format(item.value)}</span> em {item.label}
-                </span>
-              ))}
-            </p>
+            <div className="space-y-1.5">
+              <p className="flex items-center gap-1.5 text-xs text-slate-400">
+                <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+                Mudanças de faixa neste ritmo (a cada {thresholdCurrency.format(milestoneStep)})
+              </p>
+              <ul className="space-y-1">
+                {milestones.map((item) => (
+                  <li
+                    key={item.threshold}
+                    className="flex items-baseline justify-between gap-3 rounded-md border border-amber-500/30 bg-amber-500/5 px-2.5 py-1.5 text-xs"
+                  >
+                    <span className="font-semibold text-amber-300">{thresholdCurrency.format(item.threshold)}</span>
+                    <span className="text-right text-slate-300">
+                      {item.monthName} <span className="text-slate-500">({timeAhead(item.monthsAhead)})</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
 
           <div className="space-y-1.5">
