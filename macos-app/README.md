@@ -83,6 +83,15 @@ Arquivos `.env` lidos automaticamente (quando existirem):
 - `standalone/.env.local` e `standalone/.env`
 - em app empacotado: `.env.local` e `.env` no diretório que contém o `.app`
 
+## Desbloqueio ao abrir
+
+Antes de criar a janela, o menu e o servidor local, o app pede a confirmação do dono do Mac com a tela do próprio macOS: **Touch ID**, **Apple Watch** ou **senha do Mac**, conforme o que estiver disponível. Cancelar fecha o app.
+
+- `unlock/main.swift` faz o pedido (`LAPolicy.deviceOwnerAuthentication`); `build-unlock.js` compila (precisa das Command Line Tools: `xcode-select --install`); `unlock.js` interpreta a resposta. Só o exit code 0 libera.
+- Para usar o relógio: mesma Conta Apple no Mac e no Apple Watch, relógio com código, desbloqueado e no pulso, e a opção de usar o Apple Watch para desbloquear apps ativada em Ajustes do Sistema.
+- O modo `npm run dev` não pede confirmação.
+- A trava controla a abertura do app; ela não criptografa os dados nem o `.env.local`.
+
 ## Menu nativo (macOS)
 
 No menu `FinanceFlow`:

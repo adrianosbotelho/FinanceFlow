@@ -1,12 +1,15 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 const fs = require("fs");
+const { buildUnlockHelper } = require("./build-unlock");
 
 const root = path.join(__dirname, "..");
 const standaloneSrc = path.join(root, ".next", "standalone");
 const staticSrc = path.join(root, ".next", "static");
 const publicSrc = path.join(root, "public");
 const standaloneOut = path.join(__dirname, "standalone");
+
+buildUnlockHelper();
 
 console.log("Building Next.js (standalone) in repo root...");
 const build = spawnSync("npm", ["run", "build"], {

@@ -12,7 +12,7 @@ Três superfícies no mesmo repositório:
 | Superfície | Diretório | Observação |
 |---|---|---|
 | Web desktop | raiz (`app/`, `components/`, `lib/`) | superfície principal |
-| App macOS | `macos-app/` (Electron) | serve `.next/standalone/` |
+| App macOS | `macos-app/` (Electron) | serve `.next/standalone/`; ao abrir, pede Touch ID, Apple Watch ou senha do Mac (`macos-app/unlock/`) antes de iniciar o servidor |
 | PWA mobile | `financeflow-web-mobile/` | subprojeto independente (Next 14.2.35, Recharts 3); deploy na Vercel só quando algo nessa pasta muda (`ignoreCommand` em `financeflow-web-mobile/vercel.json`) |
 
 ## Regras críticas
