@@ -131,7 +131,7 @@ export function pickMilestoneStep(startBalance: number, finalBalance: number, ma
 
 /**
  * Mudanças de faixa na projeção: para cada múltiplo de `step` acima do saldo inicial, o primeiro mês
- * em que o patrimônio projetado o alcança (ex.: de 337 mil, as faixas de 400, 500, 600 mil…).
+ * em que o patrimônio projetado o alcança (ex.: de 120 mil, as faixas de 200, 300, 400 mil…).
  */
 export function findWealthMilestones(
   startBalance: number,
