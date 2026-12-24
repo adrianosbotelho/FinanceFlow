@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { YearFilter } from "../ui/YearFilter";
 import { ProfessionalAlertsBadge } from "./ProfessionalAlertsBadge";
 import { DashboardBusinessDaysBadge } from "./DashboardBusinessDaysBadge";
+import { MonthlyAnalysisButton } from "./MonthlyAnalysisButton";
 
 export function Header() {
   return (
@@ -16,6 +17,12 @@ export function Header() {
           </h1>
           <p className="text-xs text-slate-500 md:text-sm">Wealth Performance</p>
         </div>
+      </div>
+      {/* Na linha do título: junto dos filtros, o cabeçalho ganharia uma terceira linha na janela padrão do app. */}
+      <div className="ml-auto">
+        <Suspense fallback={<div className="h-8 w-28 rounded bg-slate-800" />}>
+          <MonthlyAnalysisButton />
+        </Suspense>
       </div>
       {/* Quebra de linha quando falta largura (janelas menores), em vez de alargar a página. */}
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-3">
