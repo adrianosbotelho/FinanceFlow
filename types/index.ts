@@ -1071,3 +1071,36 @@ export interface WealthProjectionPayload {
   /** Taxa mensal usada quando não há rentabilidade realizada: CDI de referência a 100%. */
   fallbackMonthlyRatePercent: number;
 }
+
+/** Mês de referência de uma análise. */
+export interface AnalysisPeriod {
+  year: number;
+  month: number;
+}
+
+/** Análise gerada pela skill `analise-mensal`, sem o texto (lista de análises salvas). */
+export interface MonthlyAnalysisSummary {
+  /** "2026-05" ou, com comparação, "2026-05_2026-04". */
+  id: string;
+  period: AnalysisPeriod;
+  compareWith: AnalysisPeriod | null;
+  generatedAt: string;
+}
+
+export interface MonthlyAnalysisReport extends MonthlyAnalysisSummary {
+  markdown: string;
+}
+
+export interface MonthlyAnalysisJob {
+  id: string;
+  status: "running" | "done" | "failed" | "cancelled";
+  startedAt: string;
+  error: string | null;
+}
+
+export interface MonthlyAnalysisStatusPayload {
+  /** Motivo pelo qual a análise não pode ser gerada neste computador; null quando pode. */
+  unavailableReason: string | null;
+  job: MonthlyAnalysisJob | null;
+  reports: MonthlyAnalysisSummary[];
+}
