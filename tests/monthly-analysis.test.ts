@@ -67,8 +67,8 @@ describe("identificação", () => {
 
 describe("chamada ao Claude Code", () => {
   it("escreve o pedido para a skill", () => {
-    expect(buildAnalysisPrompt(may, null)).toBe("/analise-mensal Faça a análise de maio de 2026.");
-    expect(buildAnalysisPrompt(may, april)).toContain("/analise-mensal Compare maio de 2026 com abril de 2026.");
+    expect(buildAnalysisPrompt(may, null)).toContain("/analise-mensal Faça a análise de maio de 2026");
+    expect(buildAnalysisPrompt(may, april)).toContain("/analise-mensal Compare maio de 2026 com abril de 2026");
   });
 
   it("não libera nenhuma ferramenta", () => {

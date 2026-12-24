@@ -72,12 +72,18 @@ export function wasGeneratedMidMonth(summary: Pick<MonthlyAnalysisSummary, "peri
 }
 
 export function buildAnalysisPrompt(period: AnalysisPeriod, compareWith: AnalysisPeriod | null): string {
-  if (!compareWith) return `/${ANALYSIS_SKILL_NAME} Faça a análise de ${periodLabel(period)}.`;
+  if (!compareWith) {
+    return (
+      `/${ANALYSIS_SKILL_NAME} Faça a análise de ${periodLabel(period)}, em versão curta. ` +
+      "Escreva só: a conclusão em até duas frases (foi bem ou não, e por quê); a seção \"Destaques\", com até três itens; " +
+      "e a seção \"O que conferir\", com até três itens. Ignore as demais seções do relatório."
+    );
+  }
   return (
-    `/${ANALYSIS_SKILL_NAME} Compare ${periodLabel(period)} com ${periodLabel(compareWith)}. ` +
-    "Mostre lado a lado renda, rentabilidade, % do CDI, IPCA, aportes, saldo e metas, " +
-    "com a diferença em reais e em %, também por dia útil. Explique o que causou as diferenças. " +
-    "Fique só na comparação, em um texto curto: sem riscos, imposto no resgate, liquidez nem cenários futuros."
+    `/${ANALYSIS_SKILL_NAME} Compare ${periodLabel(period)} com ${periodLabel(compareWith)}, em versão curta. ` +
+    "Escreva só: a conclusão em até duas frases (qual mês foi melhor, já considerando os dias úteis); " +
+    "e a seção \"O que explica a diferença\", com até três itens. " +
+    "Sem riscos, imposto no resgate, liquidez nem cenários futuros."
   );
 }
 
@@ -86,11 +92,14 @@ const ANALYSIS_MODEL = "opus";
 
 const APP_INSTRUCTIONS = [
   "O texto final será exibido em uma página do FinanceFlow, sem conversa: responda só com o relatório em Markdown " +
-    "(títulos, parágrafos, listas e tabelas; sem HTML nem imagens), sem comentar as etapas e sem perguntas no final.",
+    "(parágrafos, listas e títulos de seção; sem título geral, tabelas, HTML nem imagens), sem comentar as etapas e sem perguntas no final.",
+  "O app já mostra ao lado do texto os gráficos com renda, rentabilidade, CDI, saldo, metas, FGC e cenários. " +
+    "Não repita esses números em sequência: diga o que eles significam, com no máximo um ou dois valores por item. " +
+    "Limite: 130 palavras no total, uma frase curta por item.",
   "Os dados já foram coletados pelo app e vêm na entrada, um JSON por mês. Os cenários de 12 meses também já vêm calculados, " +
     "no JSON com premissas e cenarios: use esses valores, sem recalcular. Não rode scripts e não estime o que faltar.",
   "Escreva para quem não programa: não cite nomes de campos, arquivos ou scripts.",
-  "Refaça cada diferença, percentual e comparação (dobrou, triplicou) antes de escrever, e só afirme causas que os números mostram.",
+  "Refaça cada diferença, percentual e comparação (dobrou, triplicou, quase todo) antes de escrever, e só afirme causas que os números mostram.",
   "O rendimento líquido mensal usa o desconto configurado no app (netIncomeDiscountPercent); a alíquota estimada no resgate é outra medida.",
   "Volatilidade, anomalia e ritmo diário vindos de ritmo.pace são da carteira inteira: não atribua a um investimento.",
   "Compare cada investimento com a taxa contratada dele, e o % do CDI de um único mês só no total da carteira.",
