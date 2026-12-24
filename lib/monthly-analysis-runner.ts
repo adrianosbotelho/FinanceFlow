@@ -13,6 +13,7 @@ import {
   interpretClaudeOutput,
   skillDir,
 } from "./monthly-analysis";
+import { buildAnalysisCharts } from "./analysis-charts";
 import { saveAnalysis } from "./monthly-analysis-store";
 
 // Gera a análise com o Claude Code instalado neste Mac (login da assinatura), uma por vez.
@@ -161,9 +162,13 @@ async function generate(claude: string, job: MonthlyAnalysisJob, period: Analysi
       data.push(await collectMonth(target));
       if (cancelled()) return;
     }
+    const collected = data.map((json) => JSON.parse(json) as unknown);
+    let scenarios: unknown = null;
     if (!compareWith) {
-      data.push(await collectScenarios(data[0]));
+      const output = await collectScenarios(data[0]);
       if (cancelled()) return;
+      scenarios = JSON.parse(output);
+      data.push(output);
     }
     const args = buildClaudeArgs(buildAnalysisPrompt(period, compareWith));
     const result = await runCommand(claude, args, data.join("\n"), WRITE_TIMEOUT_MS);
@@ -177,6 +182,7 @@ async function generate(claude: string, job: MonthlyAnalysisJob, period: Analysi
       compareWith,
       generatedAt: new Date().toISOString(),
       markdown: outcome.markdown,
+      charts: buildAnalysisCharts(collected, period, compareWith, scenarios),
     });
   } catch (failure) {
     if (cancelled()) return;

@@ -6,6 +6,7 @@ import { monthNameFull } from "../../lib/formatters";
 import { analysisTitle, buildAnalysisId, wasGeneratedMidMonth } from "../../lib/monthly-analysis";
 import { AnalysisPeriod, MonthlyAnalysisReport, MonthlyAnalysisStatusPayload } from "../../types";
 import { Card } from "../ui/Card";
+import { AnalysisCharts, AnalysisTiles } from "./AnalysisCharts";
 import { MarkdownReport } from "./MarkdownReport";
 
 const POLL_MS = 3000;
@@ -197,7 +198,7 @@ export function AnalysisPageClient() {
       <header>
         <h2 className="text-lg font-bold text-slate-50">Análise do Mês</h2>
         <p className="text-sm text-slate-400">
-          Relatório escrito pelo Claude com os números do app. Ao gerar, os dados da carteira são enviados à Anthropic e
+          Gráficos com os números do app e um resumo escrito pelo Claude. Ao gerar, os dados da carteira são enviados à Anthropic e
           a geração usa o limite do seu plano do Claude.
         </p>
       </header>
@@ -233,7 +234,7 @@ export function AnalysisPageClient() {
           {running && (
             <div className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
               <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
-              <span>Gerando a análise… Costuma levar cerca de 5 minutos; você pode usar as outras páginas.</span>
+              <span>Gerando a análise… Costuma levar cerca de 1 minuto; você pode usar as outras páginas.</span>
               <span aria-hidden="true" className="tabular-nums text-slate-500">
                 {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
               </span>
@@ -261,7 +262,15 @@ export function AnalysisPageClient() {
                   {wasGeneratedMidMonth(report) && " · com o mês ainda em andamento: gere de novo após o fechamento"}
                 </p>
               </div>
+              {report.charts && <AnalysisTiles charts={report.charts} />}
               <MarkdownReport markdown={report.markdown} />
+              {report.charts ? (
+                <AnalysisCharts charts={report.charts} />
+              ) : (
+                <p className="text-xs text-slate-500">
+                  Esta análise foi salva antes dos gráficos. Gere de novo para vê-los.
+                </p>
+              )}
             </article>
           ) : (
             <p className="text-sm text-slate-400">

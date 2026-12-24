@@ -1087,8 +1087,56 @@ export interface MonthlyAnalysisSummary {
   generatedAt: string;
 }
 
+/** Números de um mês para os gráficos da análise. */
+export interface AnalysisMonthFigures extends AnalysisPeriod {
+  inProgress: boolean;
+  /** Data-base dos valores (AAAA-MM-DD). */
+  asOfDate: string | null;
+  income: number | null;
+  /** Só no mês em andamento. */
+  projectedIncome: number | null;
+  incomePerBusinessDay: number | null;
+  returnPercent: number | null;
+  cdiPercent: number | null;
+  /** null no mês em andamento, quando a comparação com o CDI não é confiável. */
+  percentOfCdi: number | null;
+  netContributions: number | null;
+  closingBalance: number | null;
+  incomeByInvestment: Array<{ id: string; label: string; income: number; projectedIncome: number | null }>;
+}
+
+export interface AnalysisIncomePoint extends AnalysisPeriod {
+  income: number;
+  projectedIncome: number | null;
+  selected: boolean;
+}
+
+/** Dados dos gráficos da análise, gravados junto com o texto. Listas vazias = gráfico oculto. */
+export interface AnalysisCharts {
+  /** Mês analisado e, se houver, o de comparação. */
+  months: AnalysisMonthFigures[];
+  incomeHistory: AnalysisIncomePoint[];
+  accumulated: Array<{ month: number; portfolio: number; cdi: number; ipca: number | null }>;
+  allocation: Array<{ id: string; label: string; balance: number; sharePercent: number }>;
+  cdiByInvestment: {
+    throughMonth: number | null;
+    items: Array<{ id: string; label: string; obtained: number; contracted: number | null }>;
+  };
+  goals: Array<{ label: string; target: number; current: number; projected: number | null }>;
+  fgc: Array<{ institution: string; balance: number; limit: number; usagePercent: number }>;
+  scenarios: Array<{
+    label: string;
+    finalSelic: number | null;
+    monthlyAverage: number;
+    finalBalance: number;
+    realGainPercent: number | null;
+  }>;
+}
+
 export interface MonthlyAnalysisReport extends MonthlyAnalysisSummary {
   markdown: string;
+  /** Ausente nas análises salvas antes dos gráficos. */
+  charts?: AnalysisCharts;
 }
 
 export interface MonthlyAnalysisJob {
