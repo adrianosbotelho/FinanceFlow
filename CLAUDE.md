@@ -60,7 +60,7 @@ Mutations chamam `revalidatePath()` nas rotas afetadas e o cliente publica um ev
 
 ### Diretórios
 
-- `app/` — páginas (`/`, `/insights`, `/history-performance`, `/health`, `/performance`, `/goals`, `/investments`, `/returns`, `/settings`) e rotas de API.
+- `app/` — páginas (`/`, `/insights`, `/analysis`, `/history-performance`, `/health`, `/performance`, `/goals`, `/investments`, `/returns`, `/settings`) e rotas de API.
 - `components/` — organizados por feature (`dashboard/`, `returns/`, `goals/`, `insights/`, `forms/`, `layout/`, `ui/`).
 - `lib/` — lógica compartilhada:
   - `supabase.ts` (server-only), `calculations.ts` (KPIs, MoM/YoY, CAGR), `formatters.ts` (BRL e meses em pt-BR);
@@ -98,6 +98,7 @@ Mutations chamam `revalidatePath()` nas rotas afetadas e o cliente publica um ev
 - **Meta anual de renda (Dashboard/Insights)** — é a **soma das metas mensais** do ano (`investment_goals_monthly`), comparada com a projeção dos mesmos meses; `FINANCEFLOW_ANNUAL_INCOME_TARGET` só vale sem metas cadastradas. A tabela `investment_goals` (metas fixas) é legado.
 - **Investimentos sem posição** — investimento com valor aplicado 0 e sem renda no mês (ex.: FIIs encerrados) fica fora do motor de insights e das telas (cards, stress test, reinvestimento); o histórico de renda continua valendo nos totais passados.
 - **Página de Insights** (`/insights`) — ordem: resumo do mês (números do `lib/month-pace.ts`, uma vez só) → o que fazer agora (`lib/insights-actions.ts`: próximo aporte pela taxa contratada/realizada com folga no FGC e liquidez; verificações de taxa abaixo do contratado, lançamento atrasado e FGC) → metas → rentabilidade vs CDI → o que mudou no mês (projeção vs mês fechado, também por dia útil) → detalhes técnicos recolhidos (risco, stress, qualidade, motor de recomendação e backtest). Sem cripto.
+- **Análise do Mês** (`/analysis`, `app/api/monthly-analysis`, `lib/monthly-analysis*.ts`) — relatório de um mês, ou comparação entre dois, escrito pela skill pessoal `analise-mensal` (`~/.claude/skills/`, fora do repositório). O servidor local coleta os números e calcula os cenários com os scripts da skill e os entrega ao `claude -p`, que usa o login da assinatura e só escreve o texto (nenhuma ferramenta liberada): uma geração por vez, em ambiente mínimo (sem as chaves do Supabase nem chave de API). As rotas aceitam apenas requisições locais (`lib/local-request.ts`) e só mês/ano: o texto do pedido é montado no servidor. As análises têm dados reais e ficam em `~/Library/Application Support/FinanceFlow/analises`, nunca no repositório. A skill lê `performance`, `returns/pace`, `goals/overview`, `liquidity`, `investments/wealth-projection` e `market/reference`: **ao mudar o formato dessas rotas, ajustar a skill**. Só desktop.
 - **Motor de insights** — `INSIGHTS_ENGINE_VERSION` (`lib/month-pace.ts`) é gravado em `insight_daily_runs` e `insight_professional_runs`, e o histórico exibido é filtrado pela versão. **Ao mudar qualquer cálculo dos insights, incrementar a versão.**
 - **Dados de mercado** — `lib/cdi-reference.ts` (SGS 12 = CDI diário, 4391 = CDI mensal) e as rotas de insights (13522 = IPCA 12m, Yahoo para IBOV/IFIX; sem cripto) usam cache em memória com TTLs distintos para sucesso e fallback. Sempre prever fallback quando a API externa falhar.
 
@@ -145,7 +146,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
-Opcionais: `FINANCEFLOW_CDI_ANNUAL_RATE` (fallback do CDI quando o BCB falha; padrão 10,65), `FINANCEFLOW_ANNUAL_INCOME_TARGET` (meta anual quando não há metas mensais; padrão 12.000), `FINANCEFLOW_DAILY_PLANNED_APORTE` (aporte simulado nas recomendações; padrão 1.000), `FINANCEFLOW_DASHBOARD_INSTITUTION` (instituição do primeiro card do Dashboard; padrão: a com mais aplicações ativas).
+Opcionais: `FINANCEFLOW_CDI_ANNUAL_RATE` (fallback do CDI quando o BCB falha; padrão 10,65), `FINANCEFLOW_ANNUAL_INCOME_TARGET` (meta anual quando não há metas mensais; padrão 12.000), `FINANCEFLOW_DAILY_PLANNED_APORTE` (aporte simulado nas recomendações; padrão 1.000), `FINANCEFLOW_DASHBOARD_INSTITUTION` (instituição do primeiro card do Dashboard; padrão: a com mais aplicações ativas), `FINANCEFLOW_CLAUDE_PATH` (caminho do Claude Code; padrão: locais de instalação usuais), `FINANCEFLOW_ANALYSIS_DIR` (pasta das análises salvas).
 
 Supabase local (requer Docker): `supabase start` na raiz — API em 54321, Studio em 54323, DB em 54322. As migrations de `supabase/migrations/` são aplicadas automaticamente.
 
